@@ -45,6 +45,11 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Prueba local');
       await tap(find.byTooltip('Enviar'));
       expect(find.text('Prueba local'), findsOneWidget);
+      expect(find.textContaining('No se pudo confirmar'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Prueba local',
+      );
       await tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       if (role == 'conductor') expect(find.text('1'), findsOneWidget);

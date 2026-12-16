@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/config/supabase_config.dart';
+
 import '../models/role.dart';
 import '../screens/chat_screen.dart';
 
@@ -11,14 +13,21 @@ class Dashboard extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       automaticallyImplyLeading: false,
-      title: Text(role.label),
+      title: Text(role.label, maxLines: 1, overflow: TextOverflow.ellipsis),
       actions: [
-        TextButton.icon(
-          style: TextButton.styleFrom(foregroundColor: Colors.white),
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.logout),
-          label: const Text('Salir'),
-        ),
+        if (MediaQuery.sizeOf(context).width >= 280)
+          TextButton.icon(
+            style: TextButton.styleFrom(foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.logout),
+            label: const Text('Salir'),
+          )
+        else if (MediaQuery.sizeOf(context).width >= 48)
+          IconButton(
+            tooltip: 'Salir',
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.logout),
+          ),
       ],
     ),
     body: SafeArea(
@@ -31,6 +40,11 @@ class Dashboard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (SupabaseConfig.client == null)
+                  const Text(
+                    'Modo local sin Supabase. Inicia AutoTrack con .\\iniciar.ps1 para compartir ubicaciones y alertas.',
+                    style: TextStyle(color: Colors.red),
+                  ),
                 for (final child in children) ...[
                   const SizedBox(height: 14),
                   child,

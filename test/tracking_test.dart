@@ -71,6 +71,22 @@ class Brakes extends BrakingService {
   }
 }
 
+class AlertStore extends BrakingService {
+  final updates = StreamController<BrakingEvent>.broadcast();
+  BrakingEvent alert(int id) => BrakingEvent(
+    id: id,
+    esPeligroso: true,
+    aceleracion: -7,
+    esSimulado: true,
+    fecha: DateTime.utc(2026, 1, id),
+  );
+  @override
+  Future<List<BrakingEvent>?> recentAlerts() async => [alert(2), alert(1)];
+  @override
+  Stream<BrakingEvent> watchAlerts({void Function(bool)? onConnection}) =>
+      updates.stream;
+}
+
 void main() {
   late TestGps gps;
   late Store store;
@@ -165,6 +181,21 @@ void main() {
       tracking.pause();
     },
   );
+  testWidgets('Combina alertas previas y en vivo sin duplicar registros', (
+    tester,
+  ) async {
+    final brakes = AlertStore();
+    final supervisor = SupervisorController(locations: store, brakes: brakes)
+      ..start();
+    await tester.pump();
+    expect(supervisor.alerts.map((a) => a.id), [2, 1]);
+    brakes.updates.add(brakes.alert(2));
+    brakes.updates.add(brakes.alert(3));
+    await tester.pump();
+    expect(supervisor.alerts.map((a) => a.id), [3, 2, 1]);
+    supervisor.dispose();
+    await brakes.updates.close();
+  });
   testWidgets('Última posición, marcador dinámico, destino y cancelación', (
     tester,
   ) async {

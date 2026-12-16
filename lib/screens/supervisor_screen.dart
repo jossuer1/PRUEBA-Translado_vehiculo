@@ -79,7 +79,7 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
                   style: TextStyle(color: AppTheme.red),
                 ),
                 subtitle: Text(
-                  "${event.esSimulado ? 'Simulado' : 'Real'} · ${event.aceleracion.toStringAsFixed(1)} m/s² · ${event.fecha == null ? '' : TimeOfDay.fromDateTime(event.fecha!.toLocal()).format(context)}",
+                  "${event.esSimulado ? 'Simulado' : 'Real'} · ${event.aceleracion.toStringAsFixed(1)} m/s² · ${event.fecha == null ? '' : MaterialLocalizations.of(context).formatShortDate(event.fecha!.toLocal())} ${localTime(event.fecha)}",
                 ),
               ),
           ],

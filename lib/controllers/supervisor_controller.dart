@@ -37,20 +37,41 @@ class SupervisorController extends ChangeNotifier {
     _load();
     _events = _brakes
         .watchAlerts(
-          onConnection: (ok) => _status(
-            ok ? 'Escuchando nuevas alertas' : 'Alertas sin conexión',
-          ),
+          onConnection: (ok) {
+            _status(ok ? 'Escuchando nuevas alertas' : 'Alertas sin conexión');
+            if (ok && !_closed) _loadAlerts();
+          },
         )
         .listen(
-          (event) {
-            if (_closed) return;
-            alerts.insert(0, event);
-            if (alerts.length > 5) alerts.removeLast();
-            notifyListeners();
-          },
+          (event) => _mergeAlerts([event]),
           onDone: () => _status('Alertas no disponibles'),
           onError: (Object e) => _status('Error al recibir alertas'),
         );
+    _loadAlerts();
+  }
+
+  Future<void> _loadAlerts() async {
+    final rows = await _brakes.recentAlerts();
+    if (rows != null) _mergeAlerts(rows);
+  }
+
+  void _mergeAlerts(List<BrakingEvent> rows) {
+    if (_closed) return;
+    for (final event in rows) {
+      if (!event.esPeligroso ||
+          (event.id != null && alerts.any((a) => a.id == event.id))) {
+        continue;
+      }
+      alerts.add(event);
+    }
+    alerts.sort((a, b) {
+      final order = (b.fecha?.millisecondsSinceEpoch ?? 0).compareTo(
+        a.fecha?.millisecondsSinceEpoch ?? 0,
+      );
+      return order != 0 ? order : (b.id ?? 0).compareTo(a.id ?? 0);
+    });
+    if (alerts.length > 5) alerts.removeRange(5, alerts.length);
+    notifyListeners();
   }
 
   void _status(String value) {

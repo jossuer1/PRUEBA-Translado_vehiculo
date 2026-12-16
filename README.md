@@ -4,7 +4,13 @@ Aplicación móvil para supervisar el traslado de vehículos nuevos. Tendrá dos
 
 ## Estado actual
 
-La fase 6 muestra la ruta por carretera en el mapa del supervisor. El seguimiento en primer plano sigue enviando posiciones a Supabase y el chat sigue siendo local.
+La fase 7 incorpora historial y chat en vivo entre conductor y supervisor. El seguimiento en primer plano continúa mientras el conductor abre el chat.
+
+## Probar el chat
+
+Abre dos instancias con el mismo proyecto Supabase, una por rol. Entra al chat desde ambas y envía un mensaje en cada dirección. El texto se limpia cuando Supabase confirma la inserción. Ante un fallo de conexión, revisa el historial antes de reenviar un mensaje sin confirmar.
+
+Los mensajes se ordenan por fecha e identificador. Al conectar o reconectar se recupera el historial y se combina con las inserciones de Realtime. El supervisor conserva su suscripción a los frenazos mientras el chat está abierto. Cada evento peligroso guardado genera un mensaje de sistema desde el conductor. El chat es compartido y público, sin autenticación ni conversaciones privadas. Evita enviar información sensible.
 
 ## Rutas por carretera
 
