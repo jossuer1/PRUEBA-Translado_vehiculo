@@ -1,11 +1,57 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+
+import '../services/braking_service.dart';
+import '../models/braking_event.dart';
 
 import '../core/theme/app_theme.dart';
 import '../models/role.dart';
 import '../widgets/dashboard.dart';
 
-class SupervisorScreen extends StatelessWidget {
+class SupervisorScreen extends StatefulWidget {
   const SupervisorScreen({super.key});
+  @override
+  State<SupervisorScreen> createState() => _SupervisorScreenState();
+}
+
+class _SupervisorScreenState extends State<SupervisorScreen> {
+  late final StreamSubscription<BrakingEvent> subscription;
+  final alerts = <BrakingEvent>[];
+  String connection = 'Conectando con Supabase…';
+  void showStatus(String text) {
+    if (mounted) setState(() => connection = text);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    subscription = BrakingService()
+        .watchAlerts(
+          onConnection: (connected) => showStatus(
+            connected ? 'Escuchando nuevas alertas' : 'Alertas sin conexión',
+          ),
+        )
+        .listen(
+          (event) {
+            if (!mounted) return;
+            setState(() {
+              alerts.insert(0, event);
+              if (alerts.length > 5) alerts.removeLast();
+            });
+          },
+          onDone: () =>
+              showStatus('Alertas no disponibles · Revisa la configuración'),
+          onError: (Object error) => showStatus('Error al recibir alertas'),
+        );
+  }
+
+  @override
+  void dispose() {
+    subscription.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Dashboard(
     role: Role.supervisor,
@@ -55,15 +101,22 @@ class SupervisorScreen extends StatelessWidget {
             'Alertas de conducción peligrosa',
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          const ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.warning_amber_rounded, color: AppTheme.red),
-            title: Text(
-              'Frenazo brusco',
-              style: TextStyle(color: AppTheme.red),
+          Text(connection),
+          for (final event in alerts)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(
+                Icons.warning_amber_rounded,
+                color: AppTheme.red,
+              ),
+              title: const Text(
+                'Frenazo brusco',
+                style: TextStyle(color: AppTheme.red),
+              ),
+              subtitle: Text(
+                "${event.esSimulado ? 'Simulado' : 'Real'} · ${event.aceleracion.toStringAsFixed(1)} m/s² · ${event.fecha == null ? '' : TimeOfDay.fromDateTime(event.fecha!.toLocal()).format(context)}",
+              ),
             ),
-            subtitle: Text('Alerta de ejemplo · 10:35'),
-          ),
         ],
       ),
     ],

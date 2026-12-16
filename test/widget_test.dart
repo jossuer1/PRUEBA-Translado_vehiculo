@@ -18,11 +18,13 @@ void main() {
 
       await tap(find.text('Entrar como $role'));
       if (role == 'conductor') {
+        if (!tester.widget<Switch>(find.byType(Switch)).value) {
+          await tap(find.byType(Switch));
+        }
         await tap(find.byType(Switch));
         expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
         await tap(find.byType(Switch));
         await tap(find.text('Simular frenazo'));
-        expect(find.text('1'), findsOneWidget);
       } else {
         await tap(find.text('Actualizar ruta'));
         expect(find.byType(SnackBar), findsOneWidget);
@@ -30,6 +32,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       await tap(find.textContaining('Chat con'));
+      await tester.pump(const Duration(seconds: 3));
       expect(
         find.text(role == 'conductor' ? 'Supervisor' : 'Conductor'),
         findsWidgets,
@@ -39,6 +42,7 @@ void main() {
       expect(find.text('Prueba local'), findsOneWidget);
       await tap(find.byType(BackButton));
       await tester.pumpAndSettle();
+      if (role == 'conductor') expect(find.text('1'), findsOneWidget);
       await tap(find.text('Salir'));
       expect(find.text('AutoTrack'), findsOneWidget);
     });

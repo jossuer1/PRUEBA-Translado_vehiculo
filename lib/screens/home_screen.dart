@@ -98,7 +98,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                   const SizedBox(height: 14),
                   const Text(
-                    'Modo demostración · Sin conexión real',
+                    'Prototipo académico · Datos de demostración',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Color(0xffbfd2ed)),
                   ),

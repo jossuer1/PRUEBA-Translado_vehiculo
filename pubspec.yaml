@@ -12,6 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
   supabase_flutter: ^2.18.5
+  sensors_plus: ^7.1.1
 
 dev_dependencies:
   flutter_test:

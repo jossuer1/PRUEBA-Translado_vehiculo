@@ -31,7 +31,7 @@ class Dashboard extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               const Text(
-                'Demostración · Datos de ejemplo sin conexión real',
+                'Traslado y ruta de ejemplo · GPS inactivo',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 14),

@@ -23,13 +23,7 @@ abstract class DatabaseService<T> {
 
   Future<bool> insert(Map<String, dynamic> data) async {
     return await query((client) async {
-          await client
-              .from(table)
-              .insert(
-                {...data}
-                  ..remove('id')
-                  ..remove('fecha'),
-              );
+          await client.from(table).insert({...data}..remove('id'));
           return true;
         }) ??
         false;
@@ -50,12 +44,13 @@ abstract class DatabaseService<T> {
     }
   });
 
-  Stream<T> inserts() {
+  Stream<T> inserts({void Function(bool)? onConnection}) {
     final client = SupabaseConfig.client;
     if (client == null) return Stream<T>.empty();
     late final StreamController<T> controller;
     RealtimeChannel? channel;
     void fail(Object error) {
+      if (controller.hasListener) onConnection?.call(false);
       debugPrint('Error de Realtime en $table: ${error.runtimeType}');
     }
 
@@ -80,6 +75,11 @@ abstract class DatabaseService<T> {
                 },
               )
               .subscribe((status, error) {
+                if (controller.hasListener) {
+                  onConnection?.call(
+                    status == RealtimeSubscribeStatus.subscribed,
+                  );
+                }
                 if (error != null ||
                     status == RealtimeSubscribeStatus.timedOut ||
                     status == RealtimeSubscribeStatus.channelError) {

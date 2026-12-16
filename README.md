@@ -4,7 +4,17 @@ Aplicación móvil para supervisar el traslado de vehículos nuevos. Tendrá dos
 
 ## Estado actual
 
-La fase 3 prepara los servicios de Supabase. Las pantallas siguen usando datos de ejemplo, incluso al proporcionar las variables. El simulador funciona localmente y el chat descarta los mensajes al cerrar la pantalla. Sin configuración, la aplicación abre en modo demostración.
+La fase 4 detecta frenazos y envía eventos y alertas a Supabase cuando está configurado. Sin configuración, el contador funciona en memoria y no hay sincronización. El chat sigue siendo local. El seguimiento y la ruta son de ejemplo.
+
+## Probar los frenazos
+
+En el móvil se inicia el sensor real. Fija el teléfono vertical, con la pantalla hacia el conductor y la parte trasera hacia el parabrisas. El eje longitudinal es −Z, de modo que el frenado tiene signo negativo. Otra orientación requiere ajustar el eje o signo. Se usa la aceleración sin gravedad y se ignoran magnitudes inferiores a 0,1 m/s².
+
+En Chrome se inicia el simulador. Si el navegador no entrega lecturas reales durante tres segundos, se indica que el sensor no está disponible. El deslizador vuelve a cero al soltarlo. El botón reproduce 0 → −2 → −6 → −8 → −4 → 0 m/s².
+
+Abre el supervisor en otra pestaña antes de simular dos frenazos. Espera a que termine la primera secuencia y repite antes de 60 segundos. Con Supabase configurado, el supervisor recibe la segunda alerta por Realtime. El mensaje automático se guarda en la tabla mensajes. Las coordenadas permanecen nulas.
+
+El detector compara los inicios dentro de la sesión del conductor. Se activa a −5 m/s² o menos, conserva el pico más negativo y finaliza al alcanzar −1 m/s² o más, cambiar de fuente o salir. Exige dos segundos entre inicios. A los 60 segundos exactos comienza un evento independiente. Los parámetros están en `lib/services/braking_detector.dart`. Abrir el chat mantiene el seguimiento activo y salir del rol lo detiene.
 
 ## Tecnologías previstas
 
