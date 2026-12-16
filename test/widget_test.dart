@@ -26,10 +26,15 @@ void main() {
         await tap(find.byType(Switch));
         await tap(find.text('Simular frenazo'));
       } else {
-        await tap(find.text('Actualizar ruta'));
-        expect(find.byType(SnackBar), findsOneWidget);
-        await tester.pump(const Duration(seconds: 5));
-        await tester.pumpAndSettle();
+        expect(find.text('Esperando ubicación del vehículo…'), findsOneWidget);
+        expect(
+          tester
+              .widget<OutlinedButton>(
+                find.widgetWithText(OutlinedButton, 'Actualizar ruta'),
+              )
+              .onPressed,
+          isNull,
+        );
       }
       await tap(find.textContaining('Chat con'));
       await tester.pump(const Duration(seconds: 3));

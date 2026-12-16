@@ -4,11 +4,13 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/config/tracking_config.dart';
+import '../controllers/route_controller.dart';
 import '../core/theme/app_theme.dart';
 import '../models/location_record.dart';
 
 class VehicleMap extends StatefulWidget {
-  const VehicleMap({super.key, required this.position, this.tiles});
+  const VehicleMap({super.key, required this.position, this.tiles, this.route});
+  final RouteController? route;
   final ValueNotifier<LocationRecord?> position;
   final Widget? tiles;
   @override
@@ -79,6 +81,25 @@ class _VehicleMapState extends State<VehicleMap> {
                 userAgentPackageName: 'com.example.autotrack',
                 maxNativeZoom: 19,
               ),
+          if (widget.route case final route?)
+            ListenableBuilder(
+              listenable: route,
+              builder: (context, _) {
+                final info = route.result;
+                if (info == null) return const SizedBox.shrink();
+                return PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: info.points,
+                      strokeWidth: 5,
+                      color: AppTheme.blue,
+                      borderColor: Colors.white,
+                      borderStrokeWidth: 2,
+                    ),
+                  ],
+                );
+              },
+            ),
           ValueListenableBuilder(
             valueListenable: widget.position,
             builder: (context, point, _) => MarkerLayer(

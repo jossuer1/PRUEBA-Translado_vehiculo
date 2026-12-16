@@ -4,7 +4,15 @@ Aplicación móvil para supervisar el traslado de vehículos nuevos. Tendrá dos
 
 ## Estado actual
 
-La fase 5 obtiene la posición del conductor en primer plano. El supervisor ve la última posición almacenada y los cambios de Supabase Realtime en un mapa de OpenStreetMap. El chat sigue siendo local y aún no se calculan rutas.
+La fase 6 muestra la ruta por carretera en el mapa del supervisor. El seguimiento en primer plano sigue enviando posiciones a Supabase y el chat sigue siendo local.
+
+## Rutas por carretera
+
+El supervisor envía la primera posición válida y el destino de `TrackingConfig.destination` al [servidor público de demostración de OSRM](https://project-osrm.org/docs/v5.24.0/api/). La petición a `https://router.project-osrm.org/route/v1/driving/` usa longitud,latitud para cada punto y los parámetros `overview=full` y `geometries=geojson`. Utiliza solo coordenadas que puedas compartir con este servicio externo.
+
+El marcador se mueve con Realtime. La línea, la distancia y la duración corresponden a la última consulta. Pulsa **Actualizar ruta** para recalcular desde la posición más reciente. La duración se redondea al siguiente minuto y no incluye datos de tráfico en vivo.
+
+El servicio de demostración puede no estar disponible. Si tarda más de 12 segundos, falla o no encuentra una ruta, el mapa permanece visible y puedes pulsar **Reintentar**. La aplicación no estima la distancia en línea recta.
 
 ## Probar el seguimiento
 

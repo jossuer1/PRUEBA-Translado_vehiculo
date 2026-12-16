@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../controllers/supervisor_controller.dart';
+import '../controllers/route_controller.dart';
+import '../widgets/route_summary.dart';
 import '../core/theme/app_theme.dart';
 import '../models/role.dart';
 import '../widgets/dashboard.dart';
@@ -15,14 +17,17 @@ class SupervisorScreen extends StatefulWidget {
 
 class _SupervisorScreenState extends State<SupervisorScreen> {
   final controller = SupervisorController();
+  late final RouteController route;
   @override
   void initState() {
     super.initState();
+    route = RouteController(controller.position);
     controller.start();
   }
 
   @override
   void dispose() {
+    route.dispose();
     controller.dispose();
     super.dispose();
   }
@@ -30,7 +35,7 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
-    child: VehicleMap(position: controller.position),
+    child: VehicleMap(position: controller.position, route: route),
     builder: (context, map) => Dashboard(
       role: Role.supervisor,
       children: [
@@ -52,17 +57,7 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
             map!,
             const SizedBox(height: 8),
             const Text('Azul · Vehículo    Rojo · Punto de entrega'),
-            OutlinedButton.icon(
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Ruta de ejemplo. La actualización aún no está disponible.',
-                  ),
-                ),
-              ),
-              icon: const Icon(Icons.refresh),
-              label: const Text('Actualizar ruta'),
-            ),
+            RouteSummary(controller: route),
           ],
         ),
         Panel(

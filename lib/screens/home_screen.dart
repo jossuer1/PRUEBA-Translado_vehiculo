@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/config/supabase_config.dart';
 import '../core/theme/app_theme.dart';
 import '../models/role.dart';
 import 'driver_screen.dart';
@@ -97,8 +98,10 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Prototipo público. Con Supabase configurado, la ubicación del conductor se comparte cada 15 s y queda accesible con la clave pública.',
+                  Text(
+                    SupabaseConfig.client == null
+                        ? 'Modo local · Supabase sin inicializar. No se guardan datos en la nube ni se comparte la ubicación.'
+                        : 'La ubicación se guarda cada 15 s y es accesible con la clave pública. Al calcular la ruta, se comparte con OSRM.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Color(0xffbfd2ed)),
                   ),
