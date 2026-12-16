@@ -4,7 +4,7 @@ Aplicación móvil para supervisar el traslado de vehículos nuevos. Tendrá dos
 
 ## Estado actual
 
-La fase 1 incluye la estructura del proyecto Flutter para Android e iOS y una pantalla provisional con el nombre AutoTrack.
+La fase 2 permite elegir rol, consultar los paneles y abrir el chat en Android, iOS y Chrome. Los datos son de ejemplo. El simulador funciona localmente y el chat descarta los mensajes al cerrar la pantalla. Para probar en Chrome, ejecuta `flutter run -d chrome`.
 
 ## Tecnologías previstas
 
