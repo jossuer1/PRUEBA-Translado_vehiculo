@@ -196,6 +196,74 @@ void main() {
     supervisor.dispose();
     await brakes.updates.close();
   });
+  testWidgets(
+    'La ubicación caduca a los 45 s y se recupera sin perder el marcador',
+    (tester) async {
+      var now = point.fecha!;
+      final supervisor = SupervisorController(
+        locations: store,
+        clock: () => now,
+      )..start();
+      await tester.pump();
+      expect(supervisor.position.value, isNull);
+      store.stream.add(point);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: VehicleMap(
+              position: supervisor.position,
+              stale: supervisor.stale,
+              tiles: const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final map = tester.state(find.byType(FlutterMap));
+      Color? marker() => tester
+          .widget<CircleAvatar>(find.byType(CircleAvatar))
+          .backgroundColor;
+      final blue = marker();
+      now = now.add(const Duration(seconds: 44));
+      await tester.pump(const Duration(seconds: 44));
+      expect(supervisor.stale.value, isFalse);
+      now = now.add(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(supervisor.stale.value, isTrue);
+      expect(supervisor.position.value, same(point));
+      expect(marker(), Colors.grey.shade700);
+      store.stream.add(
+        LocationRecord(
+          id: 2,
+          latitud: point.latitud,
+          longitud: point.longitud,
+          fecha: now,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(supervisor.stale.value, isFalse);
+      expect(marker(), blue);
+      expect(tester.state(find.byType(FlutterMap)), same(map));
+      await tester.pumpWidget(const SizedBox.shrink());
+      supervisor.dispose();
+      await tester.pump(const Duration(minutes: 1));
+    },
+  );
+
+  testWidgets('Una ubicación antigua del historial no se muestra como actual', (
+    tester,
+  ) async {
+    store.saved.add(point);
+    final supervisor = SupervisorController(
+      locations: store,
+      clock: () => point.fecha!.add(const Duration(minutes: 5)),
+    )..start();
+    await tester.pump();
+    expect(supervisor.age.value, const Duration(minutes: 5));
+    expect(supervisor.stale.value, isTrue);
+    supervisor.dispose();
+  });
+
   testWidgets('Última posición, marcador dinámico, destino y cancelación', (
     tester,
   ) async {

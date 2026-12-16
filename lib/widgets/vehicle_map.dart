@@ -9,7 +9,14 @@ import '../core/theme/app_theme.dart';
 import '../models/location_record.dart';
 
 class VehicleMap extends StatefulWidget {
-  const VehicleMap({super.key, required this.position, this.tiles, this.route});
+  const VehicleMap({
+    super.key,
+    required this.position,
+    this.tiles,
+    this.route,
+    this.stale,
+  });
+  final ValueNotifier<bool>? stale;
   final RouteController? route;
   final ValueNotifier<LocationRecord?> position;
   final Widget? tiles;
@@ -121,13 +128,23 @@ class _VehicleMapState extends State<VehicleMap> {
                     point: coords(point),
                     width: 36,
                     height: 36,
-                    child: const CircleAvatar(
-                      backgroundColor: AppTheme.blue,
-                      child: Icon(
-                        Icons.local_shipping,
-                        color: Colors.white,
-                        semanticLabel: 'Vehículo',
-                      ),
+                    child: ListenableBuilder(
+                      listenable: widget.stale ?? widget.position,
+                      builder: (context, _) {
+                        final stale = widget.stale?.value ?? false;
+                        return CircleAvatar(
+                          backgroundColor: stale
+                              ? Colors.grey.shade700
+                              : AppTheme.blue,
+                          child: Icon(
+                            Icons.local_shipping,
+                            color: Colors.white,
+                            semanticLabel: stale
+                                ? 'Última ubicación conocida'
+                                : 'Vehículo',
+                          ),
+                        );
+                      },
                     ),
                   ),
               ],

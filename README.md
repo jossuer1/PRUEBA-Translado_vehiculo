@@ -5,6 +5,7 @@ AutoTrack permite supervisar el traslado de vehículos nuevos desde Android o Ch
 ## Funcionalidades principales
 
 - Seguimiento en primer plano al entrar y cada 15 segundos. El chat mantiene activo el seguimiento y salir del rol lo detiene.
+- El supervisor ve «Sin ubicación actual» si la última posición tiene 45 segundos o más. El marcador gris conserva la última ubicación conocida y vuelve a azul al recibir una posición reciente.
 - Detección de frenazos desde −5 m/s². Dos eventos distintos en menos de 60 segundos generan una alerta y un mensaje del sistema.
 - Ruta por carretera, distancia restante y duración estimada. El marcador se actualiza en vivo. Pulsa **Actualizar ruta** para recalcular desde la posición más reciente.
 - Chat en tiempo real con historial, hora y remitente.

@@ -35,28 +35,32 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
-    child: VehicleMap(position: controller.position, route: route),
+    child: VehicleMap(
+      position: controller.position,
+      route: route,
+      stale: controller.stale,
+    ),
     builder: (context, map) => Dashboard(
       role: Role.supervisor,
       children: [
         Panel(
           children: [
+            _PositionStatus(controller),
             Text(
               controller.tracking,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            ValueListenableBuilder(
-              valueListenable: controller.position,
-              builder: (context, point, _) => Text(
-                point == null
-                    ? 'Esperando ubicación del vehículo…'
-                    : 'Última posición · ${localTime(point.fecha)}',
-              ),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
             map!,
             const SizedBox(height: 8),
-            const Text('Azul · Vehículo    Rojo · Punto de entrega'),
+            ValueListenableBuilder(
+              valueListenable: controller.stale,
+              builder: (context, stale, _) => Text(
+                stale
+                    ? 'Gris · Última ubicación conocida    Rojo · Punto de entrega'
+                    : 'Azul · Vehículo    Rojo · Punto de entrega',
+              ),
+            ),
             RouteSummary(controller: route),
           ],
         ),
@@ -86,5 +90,68 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
         ),
       ],
     ),
+  );
+}
+
+class _PositionStatus extends StatelessWidget {
+  const _PositionStatus(this.controller);
+  final SupervisorController controller;
+
+  String _elapsed(Duration? age) {
+    if (age == null || age.isNegative) return 'Antigüedad desconocida';
+    if (age.inDays > 0) return 'Hace ${age.inDays} d ${age.inHours % 24} h';
+    if (age.inHours > 0) {
+      return 'Hace ${age.inHours} h ${age.inMinutes % 60} min';
+    }
+    if (age.inMinutes > 0) {
+      return 'Hace ${age.inMinutes} min ${age.inSeconds % 60} s';
+    }
+    return 'Hace ${age.inSeconds} s';
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      controller.position,
+      controller.age,
+      controller.stale,
+    ]),
+    builder: (context, _) {
+      final point = controller.position.value;
+      final stale = controller.stale.value;
+      final color = point == null
+          ? Colors.grey.shade700
+          : stale
+          ? AppTheme.red
+          : AppTheme.green;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.circle, color: color, size: 12),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  point == null
+                      ? 'Esperando ubicación del vehículo…'
+                      : stale
+                      ? 'Sin ubicación actual'
+                      : 'Seguimiento activo',
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(color: color),
+                ),
+              ),
+            ],
+          ),
+          if (point != null) ...[
+            Text(
+              '${stale ? "Última ubicación conocida" : "Última posición"} · ${localTime(point.fecha)}',
+            ),
+            Text(_elapsed(controller.age.value)),
+          ],
+        ],
+      );
+    },
   );
 }

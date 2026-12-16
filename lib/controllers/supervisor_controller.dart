@@ -8,9 +8,26 @@ import '../services/location_service.dart';
 import '../services/braking_service.dart';
 
 class SupervisorController extends ChangeNotifier {
-  SupervisorController({LocationService? locations, BrakingService? brakes})
-    : _locations = locations ?? LocationService(),
-      _brakes = brakes ?? BrakingService();
+  SupervisorController({
+    LocationService? locations,
+    BrakingService? brakes,
+    DateTime Function()? clock,
+  }) : _locations = locations ?? LocationService(),
+       _clock = clock ?? DateTime.now,
+       _brakes = brakes ?? BrakingService();
+  static const maxAge = Duration(seconds: 45);
+  final DateTime Function() _clock;
+  final age = ValueNotifier<Duration?>(null);
+  final stale = ValueNotifier<bool>(false);
+  Timer? _timer;
+
+  void _updateAge() {
+    final time = position.value?.fecha;
+    final elapsed = time == null ? null : _clock().difference(time);
+    age.value = elapsed;
+    stale.value = elapsed == null || elapsed.isNegative || elapsed >= maxAge;
+  }
+
   final LocationService _locations;
   final BrakingService _brakes;
   final position = ValueNotifier<LocationRecord?>(null);
@@ -27,7 +44,7 @@ class SupervisorController extends ChangeNotifier {
           onConnection: (connected) {
             if (_closed) return;
             tracking = connected
-                ? 'Seguimiento en tiempo real'
+                ? 'Conectado a Supabase'
                 : 'Ubicación sin conexión';
             notifyListeners();
             if (connected) _load();
@@ -100,11 +117,16 @@ class SupervisorController extends ChangeNotifier {
       if (order < 0 || (order == 0 && (point.id ?? 0) <= (old.id ?? 0))) return;
     }
     position.value = point;
+    _updateAge();
+    _timer ??= Timer.periodic(const Duration(seconds: 1), (_) => _updateAge());
   }
 
   @override
   void dispose() {
     _closed = true;
+    _timer?.cancel();
+    age.dispose();
+    stale.dispose();
     _points?.cancel();
     _events?.cancel();
     position.dispose();
