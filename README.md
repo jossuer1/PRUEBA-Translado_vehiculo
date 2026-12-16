@@ -4,7 +4,16 @@ Aplicación móvil para supervisar el traslado de vehículos nuevos. Tendrá dos
 
 ## Estado actual
 
-La fase 4 detecta frenazos y envía eventos y alertas a Supabase cuando está configurado. Sin configuración, el contador funciona en memoria y no hay sincronización. El chat sigue siendo local. El seguimiento y la ruta son de ejemplo.
+La fase 5 obtiene la posición del conductor en primer plano. El supervisor ve la última posición almacenada y los cambios de Supabase Realtime en un mapa de OpenStreetMap. El chat sigue siendo local y aún no se calculan rutas.
+
+## Probar el seguimiento
+
+**Privacidad.** Las políticas de demostración permiten leer las posiciones y frenazos con la clave pública. Usa un entorno controlado y evita compartir recorridos privados. Sin configurar Supabase, las lecturas del conductor solo se muestran localmente.
+
+1. Ejecuta la aplicación con las variables indicadas más abajo. En Chrome usa localhost o HTTPS. Abre el supervisor y el conductor en dispositivos distintos o en dos ventanas visibles. Una pestaña oculta puede suspender el seguimiento.
+2. Al entrar como conductor, autoriza la ubicación. Comprueba la hora, las coordenadas y el estado de guardado. Si el permiso está bloqueado, habilítalo en los ajustes del sistema o del sitio y pulsa **Reintentar**.
+3. Comprueba la primera inserción en `ubicaciones` y las siguientes cada 15 segundos. Se omite un intervalo si sigue pendiente la solicitud anterior. El chat mantiene la sesión. Ocultar la aplicación pausa el seguimiento y salir detiene los envíos.
+4. En el supervisor, el destino rojo está en −0.2105, −78.1910. El marcador azul aparece cuando hay una posición. El botón de encuadre permite volver a ver ambos después de mover el mapa. La hora indica la antigüedad de la última posición, no la presencia del conductor.
 
 ## Probar los frenazos
 
@@ -12,7 +21,7 @@ En el móvil se inicia el sensor real. Fija el teléfono vertical, con la pantal
 
 En Chrome se inicia el simulador. Si el navegador no entrega lecturas reales durante tres segundos, se indica que el sensor no está disponible. El deslizador vuelve a cero al soltarlo. El botón reproduce 0 → −2 → −6 → −8 → −4 → 0 m/s².
 
-Abre el supervisor en otra pestaña antes de simular dos frenazos. Espera a que termine la primera secuencia y repite antes de 60 segundos. Con Supabase configurado, el supervisor recibe la segunda alerta por Realtime. El mensaje automático se guarda en la tabla mensajes. Las coordenadas permanecen nulas.
+Abre el supervisor en otra pestaña antes de simular dos frenazos. Espera a que termine la primera secuencia y repite antes de 60 segundos. Con Supabase configurado, el supervisor recibe la segunda alerta por Realtime. El mensaje automático se guarda en la tabla mensajes. Cada frenazo conserva la última posición válida disponible o coordenadas nulas si todavía no hay una lectura.
 
 El detector compara los inicios dentro de la sesión del conductor. Se activa a −5 m/s² o menos, conserva el pico más negativo y finaliza al alcanzar −1 m/s² o más, cambiar de fuente o salir. Exige dos segundos entre inicios. A los 60 segundos exactos comienza un evento independiente. Los parámetros están en `lib/services/braking_detector.dart`. Abrir el chat mantiene el seguimiento activo y salir del rol lo detiene.
 
@@ -34,7 +43,7 @@ flutter run
 
 ## Configurar Supabase para el prototipo
 
-**Usa un proyecto de demostración y datos ficticios.** Las políticas RLS permiten que cualquier persona con acceso a la clave pública lea e inserte ubicaciones, frenazos y mensajes, incluso como remitente del sistema. No se verifica la identidad ni se conceden permisos de actualización o eliminación a `anon`. Estas políticas no son adecuadas para producción.
+**Usa un proyecto de demostración y datos de prueba no sensibles.** Las políticas RLS permiten que cualquier persona con acceso a la clave pública lea e inserte ubicaciones, frenazos y mensajes, incluso como remitente del sistema. No se verifica la identidad ni se conceden permisos de actualización o eliminación a `anon`. Estas políticas no son adecuadas para producción.
 
 1. Abre un proyecto nuevo en el [panel de Supabase](https://supabase.com/dashboard). En **SQL Editor**, selecciona **New query**.
 2. Copia todo el contenido de [supabase/schema.sql](supabase/schema.sql), pégalo y pulsa **Run**. El script presupone la publicación estándar `supabase_realtime`. No migra tablas preexistentes con columnas diferentes.

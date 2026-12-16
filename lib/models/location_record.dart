@@ -9,6 +9,7 @@ class LocationRecord {
   final double latitud;
   final double longitud;
   final DateTime? fecha;
+  bool get valid => latitud.abs() <= 90 && longitud.abs() <= 180;
   factory LocationRecord.fromJson(Map<String, dynamic> json) => LocationRecord(
     id: json['id'] as int?,
     latitud: (json['latitud'] as num).toDouble(),

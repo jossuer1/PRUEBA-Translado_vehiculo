@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_theme.dart';
 import '../models/role.dart';
 import '../screens/chat_screen.dart';
 
@@ -27,51 +26,26 @@ class Dashboard extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            children: [
-              const Text(
-                'Traslado y ruta de ejemplo · GPS inactivo',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 14),
-              const Card(
-                color: AppTheme.navy,
-                child: ListTile(
-                  contentPadding: EdgeInsets.all(14),
-                  leading: Icon(
-                    Icons.local_shipping_outlined,
-                    color: Colors.white,
-                    size: 32,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final child in children) ...[
+                  const SizedBox(height: 14),
+                  child,
+                ],
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => ChatScreen(role: role)),
                   ),
-                  title: Text(
-                    'Traslado en curso',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 19,
-                    ),
-                  ),
-                  subtitle: Text(
-                    'Seguimiento de ubicación inactivo',
-                    style: TextStyle(color: Color(0xffc5d7f4)),
-                  ),
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  label: Text('Chat con ${role.other.label.toLowerCase()}'),
                 ),
-              ),
-              for (final child in children) ...[
-                const SizedBox(height: 14),
-                child,
               ],
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => ChatScreen(role: role)),
-                ),
-                icon: const Icon(Icons.chat_bubble_outline),
-                label: Text('Chat con ${role.other.label.toLowerCase()}'),
-              ),
-            ],
+            ),
           ),
         ),
       ),

@@ -14,5 +14,6 @@ class LocationService extends DatabaseService<LocationRecord> {
         .maybeSingle();
     return row == null ? null : decode(row);
   });
-  Stream<LocationRecord> watchLocations() => inserts();
+  Stream<LocationRecord> watchLocations({void Function(bool)? onConnection}) =>
+      inserts(onConnection: onConnection);
 }

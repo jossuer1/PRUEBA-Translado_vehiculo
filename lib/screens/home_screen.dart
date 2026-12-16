@@ -98,7 +98,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                   const SizedBox(height: 14),
                   const Text(
-                    'Prototipo académico · Datos de demostración',
+                    'Prototipo público. Con Supabase configurado, la ubicación del conductor se comparte cada 15 s y queda accesible con la clave pública.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Color(0xffbfd2ed)),
                   ),
